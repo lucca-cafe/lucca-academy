@@ -86,7 +86,7 @@
         '<input id="tutorInput" type="text" autocomplete="off" placeholder="' +
           (live ? 'اسأل أي حاجة في الدرس…' : 'المعلّم لسه مش متوصّل') + '"' + (live ? '' : ' disabled') + '>' +
         '<button type="submit"' + (live ? '' : ' disabled') + ' aria-label="إرسال">' +
-          '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+          '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
         '</button>' +
       '</form>';
 
