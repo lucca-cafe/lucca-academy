@@ -375,7 +375,7 @@
       var ok = quizRun.answers[quizRun.i] === q.ans;
       why = '<div class="why ' + (ok ? 'good' : 'bad') + '">' +
         '<b>' + (ok ? '✓ صح' : '✗ غلط') + '</b>' + esc(q.why) +
-        (q.ref ? '&nbsp;<a href="#/lesson/' + q.ref + '">راجع الدرس ›</a>' : '') +
+        (q.ref ? '<a class="rev-link" href="#/lesson/' + q.ref + '">← راجع الدرس</a>' : '') +
         '</div>';
     }
 
@@ -422,7 +422,7 @@
         return '<div class="rev-item">' +
           '<b>' + esc(w.q.q) + '</b>' +
           '<span class="ans">الإجابة الصح: ' + esc(w.q.opts[w.q.ans]) + '</span>' +
-          '<span class="whyline">' + esc(w.q.why) + (w.q.ref ? '&nbsp;<a href="#/lesson/' + w.q.ref + '">راجع الدرس ›</a>' : '') + '</span>' +
+          '<span class="whyline">' + esc(w.q.why) + (w.q.ref ? '<a class="rev-link" href="#/lesson/' + w.q.ref + '">← راجع الدرس</a>' : '') + '</span>' +
         '</div>';
       }).join('') + '</div>';
     }

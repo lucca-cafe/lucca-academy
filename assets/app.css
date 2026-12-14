@@ -401,6 +401,7 @@ html[data-theme="dark"] .hero { background: linear-gradient(160deg, #241b15, #32
 .why.good { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 30%, transparent); }
 .why.bad { background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
 .why a { color: var(--accent-ink); text-decoration: underline; }
+.rev-link { display: inline-block; margin-top: 6px; font-size: 13px; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
 
 .quiz-actions { margin-top: 18px; display: flex; gap: 10px; }
 
