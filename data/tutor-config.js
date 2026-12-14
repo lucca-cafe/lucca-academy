@@ -1,10 +1,10 @@
 /* Lucca Academy — tutor configuration.
-   One setting turns the tutor on: paste the Cloudflare Worker URL into
-   `endpoint` and set `enabled: true`. Nothing is sent anywhere before that. */
+   The model runs behind a Cloudflare Worker that holds the key.
+   `endpoint` is the only thing that connects the page to it. */
 window.LUCA_TUTOR_CONFIG = {
-  enabled: false,
-  provider: 'worker',   // 'worker' = Cloudflare Worker holding the key
-  endpoint: '',         // e.g. 'https://luca-tutor.<account>.workers.dev'
+  enabled: true,
+  provider: 'worker',
+  endpoint: 'https://lucca-tutor.lucca-academy.workers.dev',
   language: 'ar',
   maxHistory: 6,
 };
