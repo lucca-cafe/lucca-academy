@@ -10,6 +10,7 @@
   var C = window.CURRICULUM;
   var QZ = window.QUIZZES || {};
   var GL = window.GLOSSARY || { groups: [], terms: [] };
+  var AC = window.LucaAccess || null;   // paid access — see assets/access.js
   var UNITS = C.units;
   var UNIT_BY_ID = {};
   UNITS.forEach(function (u, i) { UNIT_BY_ID[u.id] = u; u._i = i; });
@@ -104,6 +105,7 @@
     { href: '#/curriculum', label: 'المنهج', icon: '<path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H19v15H6.5A1.5 1.5 0 0 1 5 17.5z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h7M8 12h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' },
     { href: '#/glossary', label: 'المعجم', icon: '<path d="M4 6h7a3 3 0 0 1 3 3v9a2.5 2.5 0 0 0-2.5-2.5H4z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 6h-4a3 3 0 0 0-3 3v9a2.5 2.5 0 0 1 2.5-2.5H20z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>' },
     { href: '#/progress', label: 'تقدمي', icon: '<path d="M4 19V9m5 10V5m5 14v-7m5 7V8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' },
+    { href: '#/subscribe', label: 'الاشتراك', icon: '<path d="M12 3.4a4 4 0 0 1 4 4v2h.7A1.8 1.8 0 0 1 18.5 11v6.2a1.8 1.8 0 0 1-1.8 1.8H7.3a1.8 1.8 0 0 1-1.8-1.8V11a1.8 1.8 0 0 1 1.8-1.8h.7v-2a4 4 0 0 1 4-4zm0 1.8a2.2 2.2 0 0 0-2.2 2.2v2h4.4v-2A2.2 2.2 0 0 0 12 5.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>' },
   ];
   function buildNav() {
     $('#topnav').innerHTML = NAV.map(function (n) {
@@ -127,26 +129,39 @@
     return '<div class="ring" style="--p:' + p + '"><span>' + (label || p + '%') + '</span></div>';
   }
 
+  /* ---------------- paid access ---------------- */
+  function canRead(unitId, lessonId) {
+    return AC ? AC.canRead(unitId, lessonId) : true;
+  }
+  function paywallPage(ctx) {
+    if (!AC) return notFound();
+    if (ctx && ctx.lesson) AC.setReturnTo('#/lesson/' + ctx.lesson.id);
+    else if (ctx && ctx.unit) AC.setReturnTo('#/unit/' + ctx.unit.id);
+    return AC.subscribeView(ctx || {}) + foot();
+  }
+
   function unitCard(u) {
     var done = unitDone(u);
     var total = u.lessons.length;
     var pct = total ? (done / total) * 100 : 0;
     var open = unlocked(u);
+    var sub = canRead(u.id);          // paid access (separate from the quiz gate)
     var passed = unitPassed(u.id);
-    var href = open ? '#/unit/' + u.id : '#/unit/' + u.id;
-    var meta = passed
-      ? '<b>خلصت الوحدة</b> · ' + total + ' درس'
-      : done + ' من ' + total + ' دروس';
+    var href = '#/unit/' + u.id;
+    var meta = !sub
+      ? 'محتاج اشتراك · ' + total + ' درس'
+      : (passed ? '<b>خلصت الوحدة</b> · ' + total + ' درس' : done + ' من ' + total + ' دروس');
     return '' +
-      '<a class="unit' + (open ? '' : ' locked') + '" href="' + href + '">' +
+      '<a class="unit' + ((open && sub) ? '' : ' locked') + '" href="' + href + '">' +
         '<div class="u-ic">' + (u.img ? '<img src="' + esc(u.img) + '" alt="" loading="lazy">' : esc(u.icon || '☕')) + '</div>' +
         '<div>' +
           '<h3>' + esc(u.title.ar) + '</h3>' +
           '<div class="u-meta">' + meta + '</div>' +
         '</div>' +
         '<div class="u-end">' +
-          (passed ? '<div class="ring" style="--p:100"><span>✓</span></div><span class="pill-pass">ناجح</span>'
-                  : (open ? ring(pct) : '<span class="pill-lock">🔒</span>')) +
+          (!sub ? '<span class="pill-sub">🔑 اشتراك</span>'
+                : (passed ? '<div class="ring" style="--p:100"><span>✓</span></div><span class="pill-pass">ناجح</span>'
+                          : (open ? ring(pct) : '<span class="pill-lock">🔒</span>'))) +
         '</div>' +
       '</a>';
   }
@@ -200,6 +215,18 @@
         '</div>' +
       '</section>';
 
+    if (AC && !AC.isPaid()) {
+      var lockU = UNITS.filter(function (x) { return !canRead(x.id); }).length;
+      var lockL = UNITS.reduce(function (a, x) {
+        return a + x.lessons.filter(function (l) { return !canRead(x.id, l.id); }).length;
+      }, 0);
+      html += '<a class="pay-band" href="#/subscribe">' +
+        '<span class="pb-ic">🔑</span>' +
+        '<span class="pb-t"><b>المنهج كامل بكود اشتراك</b>' +
+          '<i>' + lockU + ' وحدة و' + lockL + ' درس واختباراتهم لسه مقفولين — فردي لجهاز، أو مقهى لـ5 أجهزة.</i></span>' +
+        '<span class="pb-go">‹</span></a>';
+    }
+
     if (feat) {
       html += '' +
         '<div class="sec-title"><h2>جديد: ' + esc(feat.title.ar) + '</h2><span>' + feat.lessons.length + ' دروس</span></div>' +
@@ -225,7 +252,7 @@
   function nextLesson() {
     for (var i = 0; i < UNITS.length; i++) {
       var u = UNITS[i];
-      if (!unlocked(u)) continue;
+      if (!unlocked(u) || !canRead(u.id)) continue;
       for (var j = 0; j < u.lessons.length; j++) {
         if (!lessonDone(u.lessons[j].id)) return u.lessons[j];
       }
@@ -247,16 +274,20 @@
   function viewUnit(id) {
     var u = UNIT_BY_ID[id];
     if (!u) return notFound();
+    if (!canRead(u.id)) return paywallPage({ unit: u });
     var open = unlocked(u);
     var done = unitDone(u);
     var passed = unitPassed(u.id);
     var best = S.quizzes[u.id];
 
     var lessons = u.lessons.map(function (l, i) {
+      var ok = canRead(u.id, l.id);
       return '' +
-        '<a class="lesson-row' + (lessonDone(l.id) ? ' done' : '') + '" href="#/lesson/' + l.id + '">' +
-          '<span class="n">' + (lessonDone(l.id) ? '✓' : (i + 1)) + '</span>' +
-          '<span><h3>' + esc(l.title.ar) + '</h3><span class="t">' + readingMinutes(l.body.ar) + ' دقيقة قراية</span></span>' +
+        '<a class="lesson-row' + (lessonDone(l.id) ? ' done' : '') + (ok ? '' : ' locked') + '" ' +
+          'href="' + (ok ? '#/lesson/' + l.id : '#/subscribe') + '">' +
+          '<span class="n">' + (ok ? (lessonDone(l.id) ? '✓' : (i + 1)) : '🔒') + '</span>' +
+          '<span><h3>' + esc(l.title.ar) + '</h3><span class="t">' +
+            (ok ? readingMinutes(l.body.ar) + ' دقيقة قراية' : 'مع الاشتراك') + '</span></span>' +
           '<span class="go">‹</span>' +
         '</a>';
     }).join('');
@@ -305,6 +336,7 @@
     var found = findLesson(id);
     if (!found) return notFound();
     var u = found.unit, l = found.lesson, idx = found.index;
+    if (!canRead(u.id, l.id)) return paywallPage({ unit: u, lesson: l });
     var prev = u.lessons[idx - 1];
     var nxt = u.lessons[idx + 1];
     var pct = Math.round(((idx + 1) / u.lessons.length) * 100);
@@ -350,6 +382,7 @@
     var u = UNIT_BY_ID[unitId];
     var quiz = QZ[unitId];
     if (!u || !quiz) return notFound();
+    if (!canRead(u.id)) return paywallPage({ unit: u });
 
     if (!quizRun || quizRun.unitId !== unitId || quizRun.restart) {
       quizRun = { unitId: unitId, i: 0, answers: [], finished: false, restart: false };
@@ -516,6 +549,12 @@
         '<div class="stat"><b>' + S.xp + '</b><span>نقطة XP</span></div>' +
       '</div>' +
       '<div class="sec-title"><h2>الوحدات</h2></div>' + rows +
+      '<div class="sec-title"><h2>الاشتراك</h2></div>' +
+      '<div class="row-item"><span class="l">' + (AC && AC.isPaid() ? 'اشتراكك شغال ✓' : 'لسه من غير كود') +
+        '<span>' + (AC && AC.isPaid()
+          ? 'الكود ' + esc(AC.status().code || '') + ' · ' + (AC.status().used || 1) + ' من ' + (AC.status().seats || 1) + ' جهاز'
+          : 'المنهج المفتوح: أول وحدة، أول درس ماستر كلاس، والمعجم') + '</span></span>' +
+        (AC && AC.isPaid() ? '' : '<a class="btn line sm" href="#/subscribe">اشترك</a>') + '</div>' +
       '<div class="sec-title"><h2>إعدادات</h2></div>' +
       '<div class="row-item"><span class="l">افتح كل الوحدات من غير قفل<span>مفيد لو عايز تشوف حاجة بسرعة</span></span>' +
         '<label class="switch"><input type="checkbox" id="unlockAll"' + (S.unlockAll ? ' checked' : '') + '>مفعّل</label></div>' +
@@ -622,6 +661,7 @@
     else if (parts[0] === 'quiz') html = viewQuiz(parts[1]);
     else if (parts[0] === 'glossary') html = viewGlossary();
     else if (parts[0] === 'progress') html = viewProgress();
+    else if (parts[0] === 'subscribe') html = AC ? AC.subscribeView({}) + foot() : notFound();
     else html = notFound();
 
     main.innerHTML = html;
@@ -631,6 +671,9 @@
     else if (parts[0] === 'quiz') wireQuiz(parts[1]);
     else if (parts[0] === 'glossary') wireGlossary();
     else if (parts[0] === 'progress') wireProgress();
+    // The subscribe page is also what a locked lesson or unit renders, so the
+    // code box is wired whenever it is on screen, whatever the route was.
+    if (AC && $('#codeInput')) AC.wireSubscribe();
 
     window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
   }
@@ -639,6 +682,10 @@
   load();
   initTheme();
   buildNav();
+  if (AC) {
+    AC.onChange(function () { route(); });   // unlock/relock re-renders the page
+    AC.boot();                               // checks the stored code with the Worker
+  }
   window.addEventListener('hashchange', route);
   route();
 })();

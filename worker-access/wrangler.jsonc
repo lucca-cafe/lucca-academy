@@ -1,0 +1,20 @@
+{
+  // Lucca Academy — access codes Worker.
+  // Deploy: npx wrangler deploy   (needs CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID)
+  // Secrets: npx wrangler secret put ADMIN_SECRET   /   TOKEN_SECRET
+  "name": "lucca-access",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  "observability": { "enabled": true },
+  "vars": {
+    // The only page allowed to call this Worker from a browser.
+    "ALLOWED_ORIGINS": "https://lucca-cafe.github.io"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "ACCESS_KV",
+      // Fill this after `npx wrangler kv namespace create ACCESS_KV`.
+      "id": "REPLACE_WITH_KV_NAMESPACE_ID"
+    }
+  ]
+}

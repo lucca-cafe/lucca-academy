@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>أكواد الاشتراك — أكاديمية لوكا</title>
+<meta name="theme-color" content="#faf7f2">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+  body { padding-bottom: 32px; }
+  .adm { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
+  .adm h1 { font-size: 22px; margin: 0 0 4px; }
+  .adm .sub { color: var(--muted); font-size: 13px; margin: 0 0 18px; }
+  .adm .card { padding: 16px; margin-bottom: 14px; }
+  .adm label { display: block; font-size: 12.5px; color: var(--muted); margin: 10px 0 4px; }
+  .adm input, .adm select, .adm textarea {
+    width: 100%; height: 42px; padding: 0 12px; border-radius: var(--r-sm);
+    border: 1px solid var(--line-2); background: var(--bg); color: var(--ink); font: inherit; font-size: 15px;
+  }
+  .adm .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .adm .row3 { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+  .adm .msg { margin-top: 10px; font-size: 13.5px; }
+  .adm .msg.bad { color: var(--bad); }
+  .adm .msg.good { color: var(--ok); }
+  .adm .out { display: grid; gap: 8px; margin-top: 12px; }
+  .adm .outcode {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border: 1px dashed var(--line-2); border-radius: var(--r-sm); padding: 10px 12px; background: var(--bg);
+  }
+  .adm .outcode b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; letter-spacing: 1.5px; }
+  table.codes { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.codes th, table.codes td { text-align: start; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  table.codes th { color: var(--muted); font-weight: 600; font-size: 11.5px; }
+  table.codes td code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .8px; }
+  .badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); }
+  .badge.on { color: var(--ok); border-color: var(--ok); }
+  .badge.full { color: var(--bad); border-color: var(--bad); }
+  .adm .hint { font-size: 12px; color: var(--muted); line-height: 1.7; }
+  .adm .mini { font-size: 12px; padding: 4px 8px; min-height: 30px; height: 30px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<div class="adm">
+  <h1>أكواد الاشتراك</h1>
+  <p class="sub">الصفحة دي بتعمل أكواد للاشتراك المدفوع في أكاديمية لوكا. مش مربوطة بأي لينك من الموقع، ومحتاجة المفتاح السري.</p>
+
+  <div class="card">
+    <h2 style="margin:0 0 4px;font-size:16px">المفتاح</h2>
+    <p class="hint" style="margin:0">نفس المفتاح المحفوظ في Cloudflare باسم <code>ADMIN_SECRET</code>. بيتحفظ في المتصفح ده بس، ومش بيتبعت لأي حتة غير سيرفر الأكواد.</p>
+    <label for="key">المفتاح السري</label>
+    <div class="row3">
+      <input id="key" type="password" autocomplete="off" placeholder="••••••••">
+      <button class="btn sm" type="button" id="saveKey">احفظ واعرض الأكواد</button>
+      <button class="btn line sm" type="button" id="forgetKey">امسح</button>
+    </div>
+    <div class="msg" id="keyMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 4px;font-size:16px">كود جديد</h2>
+    <div class="row3" style="margin-top:8px">
+      <div>
+        <label for="seats">المقاعد</label>
+        <select id="seats">
+          <option value="1">1 — فردي</option>
+          <option value="5" selected>5 — مقهى</option>
+          <option value="10">10 — فريق كبير</option>
+        </select>
+      </div>
+      <div>
+        <label for="count">عدد الأكواد</label>
+        <input id="count" type="number" min="1" max="20" value="1">
+      </div>
+      <button class="btn sm" type="button" id="create">اعمل كود</button>
+    </div>
+    <label for="note">ملاحظة (اسم العميل مثلًا)</label>
+    <input id="note" type="text" maxlength="80" placeholder="مثال: أحمد — فردي">
+    <div class="msg" id="createMsg"></div>
+    <div class="out" id="out"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 10px;font-size:16px">الأكواد</h2>
+    <div id="list"><p class="hint">اكتب المفتاح فوق الأول.</p></div>
+  </div>
+
+  <p class="hint">لو نسيت المفتاح: Cloudflare → Workers &amp; Pages → lucca-access → Settings → Variables → ADMIN_SECRET. غيّره من هناك، وبعدها اكتب الجديد هنا.</p>
+</div>
+<script src="data/access-config.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>

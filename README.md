@@ -16,6 +16,10 @@ Live: https://lucca-cafe.github.io/lucca-academy/
 | `data/quizzes.js` | one quiz per unit: 5 questions, pass mark 4, every answer has a reason |
 | `data/glossary.js` | 19 terms in 5 groups |
 | `data/tutor-config.js` | the one setting that turns the tutor on |
+| `data/access-config.js` | prices, payment numbers and what is free — the paid-access settings |
+| `assets/access.js` | code entry, the subscribe page, the device token |
+| `admin.html` + `assets/admin.js` | the page Ahmed uses to make codes (needs the admin key) |
+| `worker-access/` | the Cloudflare Worker that checks codes (see its README) |
 | `WORKER.md` | the exact request/response contract + system prompt for the Cloudflare Worker |
 | `images/` | the lesson images, carried over from the old site |
 
@@ -27,6 +31,21 @@ Live: https://lucca-cafe.github.io/lucca-academy/
 
 A unit unlocks when the previous unit's quiz is passed (4 of 5). «افتح كل
 الوحدات» in تقدمي removes the gate.
+
+## Free and paid
+
+Free for everyone: unit A1 in full, the first lesson of the espresso
+masterclass (M1-0), and the glossary. Everything else opens with a code.
+
+One code has seats: 1 for an individual, 5 for a café. A code is checked by
+the Cloudflare Worker in `worker-access/`, never in the page, and it answers
+with a signed token that the browser keeps in localStorage. Each device that
+redeems takes one seat. Money is collected outside the site (InstaPay or
+Vodafone Cash) and Ahmed sends the buyer a code he makes on `admin.html`.
+
+Honest limit: the paid lesson text still ships inside `data/curriculum.js`, so
+someone who reads the page source can read it. This stops casual sharing, not a
+determined person. The long version is at the top of `worker-access/src/index.js`.
 
 ## Progress
 
